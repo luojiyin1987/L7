@@ -15,19 +15,19 @@ Choose an L7 layer for GeoJSON, raster or vector tiles, GeoTIFF, elevation grids
 | [glTF / GLB](#gltf-glb) | 3D model | [`model`](https://l7.antv.vision/documentation/layers/configuration/index.md#model) |
 | [PLY / LAS / LAZ](#ply-las-laz) | Point cloud | [`point-cloud`](https://l7.antv.vision/documentation/layers/configuration/index.md#point-cloud) |
 
-The snippets use `map` from the [quick start](https://l7.antv.vision/documentation/quickstart/index.md). Get `/example-data/` assets from the [examples](https://l7.antv.vision/examples/) and replace `/tiles/` with your tile service. Use [`fitBounds`](https://l7.antv.vision/documentation/map/index.md#fitbounds) or [`setCenter`](https://l7.antv.vision/documentation/map/index.md#setcenter) to view the loaded data.
+The snippets use `map` from the [quick start](https://l7.antv.vision/documentation/quickstart/index.md). Replace `/tiles/` with your tile service. Use [`fitBounds`](https://l7.antv.vision/documentation/map/index.md#fitbounds) or [`setCenter`](https://l7.antv.vision/documentation/map/index.md#setcenter) to view the loaded data.
 
 ### Optional file loaders
 
-L7 separates specialized file loaders such as `geotiff` and `@loaders.gl/*` from layer rendering. Neither the main `@antv/l7` entry nor the standalone UMD bundle (`l7.min.js`) includes these dependencies. This keeps applications that only draw GeoJSON or tiles from downloading parsers they do not use.
+Neither the main `@antv/l7` entry nor the standalone UMD bundle (`l7.min.js`) includes specialized file loaders such as `geotiff` and `@loaders.gl/*`. The glTF rendering backend is also outside the main bundle.
 
-The layers below need a loader **only when `data` is a matching file URL**. Decoded inputs do not need a loader. When using modules, install the listed dependencies and import the matching entry once before adding the layer. With UMD `<script>` tags, load `l7.min.js` first, then the loader file you need, and add the layer afterward. The UMD files are in `dist/` in the `@antv/l7` npm package; use files from the same version.
+The `model` layer always requires its extension, including for in-memory meshes. The other layers below require a loader only for matching file URLs. When using modules, install the listed dependencies and import the matching entry once before adding the layer. With UMD `<script>` tags, load `l7.min.js` first, then the loader file you need, and add the layer afterward. The UMD files are in `dist/` in the `@antv/l7` npm package; use files from the same version.
 
 | Layer `type` | `data` that requires a loader | Module dependencies | Module import | UMD loader file |
 | --- | --- | --- | --- | --- |
 | [`cog`](https://l7.antv.vision/documentation/layers/configuration/index.md#cog) | COG imagery URL | `geotiff` | `import '@antv/l7/loaders/cog';` | `l7-loaders-cog.min.js` |
 | [`terrain`](https://l7.antv.vision/documentation/layers/configuration/index.md#terrain) | DEM COG URL | `geotiff` | `import '@antv/l7/loaders/cog';` | `l7-loaders-cog.min.js` |
-| [`model`](https://l7.antv.vision/documentation/layers/configuration/index.md#model) | glTF / GLB URL | `@loaders.gl/core`, `@loaders.gl/gltf` | `import '@antv/l7/loaders/model';` | `l7-loaders-model.min.js` |
+| [`model`](https://l7.antv.vision/documentation/layers/configuration/index.md#model) | glTF / GLB URL or in-memory mesh | `@loaders.gl/core`, `@loaders.gl/gltf` | `import '@antv/l7/loaders/model';` | `l7-loaders-model.min.js` |
 | [`point-cloud`](https://l7.antv.vision/documentation/layers/configuration/index.md#point-cloud) | PLY / LAS / LAZ URL | `@loaders.gl/core`, `@loaders.gl/las`, `@loaders.gl/ply` | `import '@antv/l7/loaders/point-cloud';` | `l7-loaders-point-cloud.min.js` |
 
 ### GeoJSON
@@ -36,11 +36,13 @@ The layers below need a loader **only when `data` is a matching file URL**. Deco
 
 See [supported GeoJSON geometry](https://l7.antv.vision/documentation/data/geojson/index.md#check-coordinates-and-geometry) for mixed single and multi geometries and empty collections.
 
+> L7 does not validate input coordinates. Invalid values such as `NaN` or non-numeric coordinates pass through to rendering and only surface as rendering errors — validate data quality upstream.
+
 ```javascript
 await map.addLayer({
   id: 'point-data',
   type: 'point',
-  data: '/example-data/cities.geojson',
+  data: 'https://mdn.alipayobjects.com/afts/file/pIokSIptS-EAAAAAgFAAAAgAetugAQFr',
 });
 ```
 
@@ -52,7 +54,7 @@ await map.addLayer({
 await map.addLayer({
   id: 'bitmap-data',
   type: 'bitmap',
-  image: '/example-data/alps-relief.png',
+  image: 'https://mdn.alipayobjects.com/afts/file/LVABTphrpZAAAAAAR5AAAAgAetugAQFr',
   bounds: [6.6796875, 45.583289756, 7.03125, 46.073230625],
 });
 ```
@@ -71,13 +73,13 @@ await map.addLayer({
 
 ### MVT
 
-`data` is an XYZ PBF URL template. `sourceLayer` selects a layer inside the tile. Use the layer’s `onClick` for interaction.
+`data.tiles` is an XYZ PBF URL template. `sourceLayer` selects a layer inside the tile. Pass the same `data` object to multiple drawing layers to share loaded tiles. Use the layer’s `onClick` for interaction.
 
 ```javascript
 await map.addLayer({
   id: 'mvt-data',
   type: 'mvt',
-  data: '/tiles/{z}/{x}/{y}.pbf', sourceLayer: 'roads',
+  data: { tiles: '/tiles/{z}/{x}/{y}.pbf' }, sourceLayer: 'roads',
 });
 ```
 
@@ -89,7 +91,7 @@ await map.addLayer({
 await map.addLayer({
   id: 'cog-data',
   type: 'cog',
-  data: '/example-data/alps-relief.tif',
+  data: 'https://mdn.alipayobjects.com/afts/file/6mT-SaNkjVcAAAAAT3AAAAgAetugAQFr',
 });
 ```
 
@@ -101,7 +103,7 @@ await map.addLayer({
 await map.addLayer({
   id: 'terrain-data',
   type: 'terrain',
-  data: '/example-data/alps-dem.tif',
+  data: 'https://mdn.alipayobjects.com/afts/file/JaG-Qavs7MkAAAAAS0AAAAgAetugAQFr',
 });
 ```
 
@@ -113,7 +115,8 @@ await map.addLayer({
 await map.addLayer({
   id: 'model-data',
   type: 'model',
-  data: '/example-data/airplane.glb', coordinates: [120.148, 30.249],
+  data: 'https://mdn.alipayobjects.com/afts/file/_0KlToIkzzIAAAAAgBAAAAgAetugAQFr',
+  coordinates: [120.148, 30.249],
 });
 ```
 
@@ -125,7 +128,8 @@ All three file formats use `point-cloud`. `data` is the file URL, and `coordinat
 await map.addLayer({
   id: 'point-cloud-data',
   type: 'point-cloud',
-  data: '/example-data/alps-cloud.ply', coordinates: [6.855, 45.828],
+  data: 'https://mdn.alipayobjects.com/afts/file/jdYHRrJadRIAAAAARTAAAAgAetugAQFr',
+  coordinates: [6.855, 45.828],
 });
 ```
 

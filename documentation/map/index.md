@@ -19,6 +19,7 @@ await map.ready;
 | --- | --- | --- | --- |
 | `container` | `string \| HTMLElement` | - | Container ID or DOM element. Required unless you pass an existing basemap SDK instance. |
 | `map` | `MapInput` | `{ type: 'none' }` | [Choose a built-in view or connect an external map or camera](#map-inputs). |
+| `attribution` | `AttributionOptions` | - | Shows attribution entries in a corner of built-in views. See [Attribution](#attribution). |
 | `tooltip` | `(info: PickInfo) => string \| null \| undefined` | - | Returns plain text for a hovered hit. Return `null`, `undefined`, or an empty string to hide it. Does not enable picking on layers. |
 | `onClick` | `(event: MapPointerEvent) => void` | - | Map clicks, including empty space. |
 | `onPointerMove` | `(event: MapPointerEvent) => void` | - | Mouse movement on the map, including within a single feature. |
@@ -31,15 +32,41 @@ await map.ready;
 
 `MapPointerEvent.pixel` is the position in CSS pixels from the top left of the container. `coordinate` is the corresponding map position, or `null` if there is no intersection. `pickInfo` is `null` when no pickable feature is hit. `originalEvent` is the browser `MouseEvent`. For callbacks on an individual layer, see [picking](https://l7.antv.vision/documentation/advanced/picking/index.md).
 
+## Attribution
+
+`attribution` renders credit lines in a corner of built-in views (`none`, `cartesian`, `globe`). The control collapses to an info icon and expands on click. External basemap SDKs render their own attribution; this option does not apply to them.
+
+```typescript
+const map = new Map({
+  container: 'map',
+  attribution: {
+    entries: [
+      { label: '© OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' },
+      { label: 'Imagery © NASA' },
+    ],
+  },
+});
+```
+
+| Option | Type | Default | Usage and notes |
+| --- | --- | --- | --- |
+| `entries` | `AttributionEntry[]` | - | Entries to display, rendered as given; deduplicate before passing. Nothing renders when empty or omitted. |
+| `position` | `ControlPosition` | `bottom-right` | Dock at `top-left`, `top`, `top-right`, `bottom-left`, `bottom`, `bottom-right`, `left-top`, `left`, `left-bottom`, `right-top`, `right`, `right-bottom`. Positions starting with `left` or `right` are vertical; the others are horizontal. |
+| `offsetX`, `offsetY` | `number` | `0` | Pixel offset from the docked corner. |
+| `collapsible` | `boolean` | `true` | Collapse to an info icon; `false` keeps the panel always expanded. |
+
+`AttributionEntry` is `{ label: string; url?: string }`. Entries with a `url` open in a new tab. Before public display, check basemap service terms and attribution requirements — see [Basemaps](https://l7.antv.vision/documentation/basemaps/index.md#connect-or-reuse-an-sdk-map).
+
 ## API overview
 
 | API | Reference |
 | --- | --- |
 | `ready`, `instance`, `getContainer`, `destroy` | [Instance lifecycle](#instance-lifecycle) |
 | `exportImage` | [Export a map](#export-a-map) |
-| `getCamera`, `setCamera`, `getCenter`, `setCenter`, `getZoom`, `setZoom`, `getBearing`, `setBearing`, `getPitch`, `setPitch`, `fitBounds`, `project`, `unproject` | [Camera and coordinates](#camera-and-coordinates) |
+| `getCamera`, `setCamera`, `resetView`, `getViewport`, `getCenter`, `setCenter`, `getZoom`, `setZoom`, `getBearing`, `setBearing`, `getPitch`, `setPitch`, `fitBounds`, `resetCameraClippingRange`, `project`, `unproject` | [Camera and coordinates](#camera-and-coordinates) |
 | `flyTo` | [Camera flight](#flyto) |
 | `getProjection`, `setProjection` | [Projection switching](#setprojection) |
+| `setLighting`, `getLighting` | [Lighting](#setlighting) |
 | `subscribeView` | [Observe view changes](#subscribeview) |
 | `suspendGestures` | [Temporarily pause gestures](#suspendgestures) |
 | `addLayer`, `getLayer`, `updateLayer`, `setData`, `setFeatureStates`, `removeLayer`, `pick` | [Map methods for layers](#map-methods-for-layers) |
@@ -105,13 +132,15 @@ The snippets use `map` and `places` from the [quick start](https://l7.antv.visio
 
 ### `addLayer`
 
-`map.addLayer(config: LayerConfig, display?: LayerDisplayOptions): Promise<Layer>`
+`map.addLayer(config: LayerConfig): Promise<Layer>`
 
-Waits for map initialization and builds layers in call order. IDs must be unique. The optional display argument overrides matching config fields. The Promise rejects if the layer fails to build. The overloads for [`CogLayerConfig`](https://l7.antv.vision/documentation/layers/configuration/index.md#querypixel) and [`TerrainTileLayerConfig`](https://l7.antv.vision/documentation/layers/configuration/index.md#setelevationscale) expose their specialized methods on the returned layer.
+Waits for map initialization and builds layers in call order. IDs must be unique. Set display options directly on the config. The Promise rejects if the layer fails to build. The overloads for [`CogLayerConfig`](https://l7.antv.vision/documentation/layers/configuration/index.md#querypixel) and [`TerrainTileLayerConfig`](https://l7.antv.vision/documentation/layers/configuration/index.md#setelevationscale) expose their specialized methods on the returned layer.
 
 ```typescript
-await map.addLayer({ id: 'sample-places', type: 'point', data: places }, { zIndex: 10 });
+await map.addLayer({ id: 'sample-places', type: 'point', data: places, zIndex: 10 });
 ```
+
+For a custom `Layer` instance, use `map.addLayer(layer, display?)` to supply optional `LayerDisplayOptions`.
 
 ### `getLayer`
 
@@ -140,7 +169,7 @@ const layer = await map.updateLayer('sample-places', { radius: 12 });
 Replaces `data` on a configuration-based layer and returns the updated layer. The input depends on the layer type. For example, point layers accept `DataInput` and vector tiles use a URL template. Use `updateLayer(id, { image })` to replace bitmap imagery.
 
 ```typescript
-await map.setData('sample-places', '/example-data/cities.geojson');
+await map.setData('sample-places', 'https://mdn.alipayobjects.com/afts/file/pIokSIptS-EAAAAAgFAAAAgAetugAQFr');
 ```
 
 ### `hover` and `selection`
@@ -153,7 +182,7 @@ Configure `hover` for temporary styling or `selection` for single selection in `
 
 Applies to `point`, `polygon`, `line`, `arc`, and `mvt`. Ordinary layers resolve IDs from `featureId`, the GeoJSON `feature.id`, or the row index, in that order. Points and polygons support `fill` overrides and `stroke` overrides when an outline is configured. Lines and arcs support `stroke`. Each entry replaces the override for its ID. Pass `null` to restore the base style. `visible: false` also excludes the feature from picking.
 
-MVT uses the field configured by [`promoteId`](https://l7.antv.vision/documentation/layers/configuration/index.md#mvt) or the tile feature ID. Use the hit’s `featureId` to update state. Fragments with the same ID in a source layer share state, which is reapplied as tiles reload. Overrides belong to the current layer instance.
+Use the hit’s `featureId` to update MVT feature state. Raw IDs are scoped to one tile and source layer. To share state across tiles, set [`data.promoteId`](https://l7.antv.vision/documentation/layers/configuration/index.md#mvt) to a stable ID field. Overrides belong to the current layer instance and are reapplied as tiles reload.
 
 Add a point layer and override the first feature's fill. The example uses row index `0` because `places` has no explicit feature IDs.
 
@@ -180,14 +209,13 @@ const removed = map.removeLayer('sample-places');
 
 `map.pick(pixel: [number, number]): PickInfo | null`
 
-Uses physical pixels relative to the top-left of the canvas. Searches the stack from top to bottom for the first visible, pickable hit allowed by the mask. `PickInfo` contains `layer`, `featureIndex`, `x`, `y`, CSS coordinates `pixel`, nullable map coordinates `coordinate`, and nullable `properties`. It also includes `featureId` when the layer supplies one. Returns `null` if nothing is hit.
+Uses CSS pixels relative to the top-left of the container, the same convention as `project` / `unproject`. Searches the stack from top to bottom for the first visible, pickable hit allowed by the mask. `PickInfo` contains `layer`, `featureIndex`, CSS coordinates `pixel`, nullable map coordinates `coordinate`, and nullable `properties`. It also includes `featureId` when the layer supplies one. Returns `null` if nothing is hit.
 
 ```typescript
 await map.addLayer({ id: 'pickable-places', type: 'point', data: places, pickable: true });
 const pixel = map.project([120.148, 30.249]);
 if (pixel) {
-  const dpr = window.devicePixelRatio || 1;
-  console.log(map.pick([pixel[0] * dpr, pixel[1] * dpr])?.properties);
+  console.log(map.pick(pixel)?.properties);
 }
 ```
 
@@ -220,18 +248,18 @@ The examples use `map` from the [quick start](https://l7.antv.vision/documentati
 
 | Method | Purpose |
 | --- | --- |
-| [`addComponent`](#addcomponent) | Adds a control, popup, or scale |
+| [`addComponent`](#addcomponent) | Adds a control, drawing editor, marker, popup, or scale |
 | [`getComponent`](#getcomponent) | Looks up a component by ID |
 | [`updateComponent`](#updatecomponent) | Updates component configuration |
 | [`removeComponent`](#removecomponent) | Removes a component |
 
 ### `addComponent`
 
-`map.addComponent(config: ControlConfig | PopupConfig | ScaleConfig): Promise<Control | Popup | Scale>`
+`map.addComponent(config: ControlConfig | DrawConfig | MarkerConfig | PopupConfig | ScaleConfig): Promise<Control | Draw | Marker | Popup | Scale>`
 
-Waits for initialization and returns `Promise<Control | Popup | Scale>`, narrowed by the config `type`. The Promise rejects for a duplicate ID.
+Waits for initialization and returns the new component. The Promise rejects for a duplicate ID.
 
-The supported `type` values are `control`, `popup`, and `scale`.
+The supported `type` values are `control`, `draw`, `marker`, `popup`, and `scale`. TypeScript infers the returned component type from `config.type`. See [Map drawing](https://l7.antv.vision/documentation/component/draw/index.md) for the full Draw guide and configuration reference.
 
 ```typescript
 const control = await map.addComponent({ id: 'navigation', type: 'control' });
@@ -239,7 +267,7 @@ const control = await map.addComponent({ id: 'navigation', type: 'control' });
 
 ### `getComponent`
 
-`map.getComponent(id: string): Control | Popup | Scale | undefined`
+`map.getComponent(id: string): Control | Draw | Marker | Popup | Scale | undefined`
 
 Looks up an instance by ID. Returns `undefined` before it is added or after it is removed. Read its configuration through `options`.
 
@@ -249,7 +277,7 @@ console.log(map.getComponent('navigation')?.options);
 
 ### `updateComponent`
 
-`map.updateComponent(id: string, patch: ControlUpdate | PopupUpdate | ScaleUpdate): Promise<Control | Popup | Scale>`
+`map.updateComponent(id: string, patch: ControlUpdate | DrawUpdate | MarkerUpdate | PopupUpdate | ScaleUpdate): Promise<Control | Draw | Marker | Popup | Scale>`
 
 Shallow-merges the patch and resolves to the same instance. Each update type allows changes to its config fields except `id` and `type`. Match the patch to the target component type. The Promise rejects if the ID is missing.
 
@@ -277,7 +305,9 @@ Use `@antv/l7/webmcp` to expose view, layer, and styling operations for the curr
 
 `map.exportImage(): Promise<Blob>`
 
-Returns a PNG at device-pixel resolution, composited from the basemap canvas and visible layers. Export works with built-in views and basemaps that expose a readable canvas, such as MapLibre GL, Mapbox GL, and AMap. Wait for the basemap and tiles to load. Mapbox GL requires `preserveDrawingBuffer`. DOM controls and popups stay on the page. See the [PNG export example](https://l7.antv.vision/examples/map-export-png/).
+Returns a PNG at device-pixel resolution, composited from the basemap canvas and visible layers. Export works with built-in views and basemaps that expose a readable canvas, such as MapLibre GL, Mapbox GL, and AMap. Wait for the basemap and tiles to load. Mapbox GL requires `preserveDrawingBuffer`. DOM controls and popups stay on the page.
+
+The result is a PNG `Blob`, not a Base64 string. To preview or download it, create a URL with `URL.createObjectURL(png)` and assign it to `img.src` or a download link's `href`. Call `URL.revokeObjectURL(url)` when you no longer need the URL. See the [PNG export example](https://l7.antv.vision/examples/map-export-png/index.md).
 
 ```typescript
 const png = await map.exportImage();
@@ -286,7 +316,7 @@ console.log(png.type); // image/png
 
 ## Camera and coordinates
 
-First await `map.ready`. `project` and `unproject` use CSS pixels. [Picking](#pick) uses physical pixels.
+First await `map.ready`. `project`, `unproject`, and [picking](#pick) all use CSS pixels.
 
 ### `setProjection`
 
@@ -304,6 +334,8 @@ map.setProjection('globe');
 `map.flyTo(options: CameraFlightOptions): Promise<boolean>`
 
 Animates the camera in L7’s built-in geographic views. `CameraFlightOptions` accepts any `CameraState` field plus optional `projection` and `duration`. Set `projection` to transition between Globe and Mercator; `zoom` uses the destination projection’s scale. The promise resolves to `true` on arrival or `false` if a new flight, camera update, gesture, or disposal interrupts it. The default duration is 1800 ms. Use 0 to move immediately.
+
+Set `preloadOnly: true` to queue imagery for visible L7 raster tile layers along the route and at the destination while leaving the camera unchanged. Combine it with `duration: 0` to queue destination tiles only. The promise resolves to `true` once the requests are scheduled. Tile loading continues asynchronously.
 
 ```typescript
 await map.ready;
@@ -344,11 +376,33 @@ try {
 
 For custom DOM overlays, add `data-l7-no-gesture` to keep input separate from built-in map gestures.
 
+### `setLighting`
+
+`map.setLighting(lighting: GlobeLightingOptions | null): void`
+
+Updates the lighting of the built-in `globe` view. In `GlobeLightingOptions`, `sun` is the required sub-solar point as `[longitude, latitude]` in degrees; `ambient` sets the minimum brightness of the night side and defaults to 0.06; `softness` sets the width of the terminator transition and defaults to 0.12. Pass `null` to turn lighting off. Lighting renders only in the built-in `globe` view; other views ignore it. See [basemap configuration](https://l7.antv.vision/documentation/basemaps/configuration/index.md#globe-lighting).
+
+```typescript
+await map.ready;
+map.setLighting({ sun: [90, 0] });
+```
+
+### `getLighting`
+
+`map.getLighting(): GlobeLightingOptions | null`
+
+Returns the current lighting options, or `null` when lighting is not set.
+
+```typescript
+await map.ready;
+console.log(map.getLighting()); // { sun: [90, 0] }
+```
+
 ### `getProjection`
 
 `map.getProjection(): 'mercator' | 'globe' | 'cartesian'`
 
-Returns the projection L7 layers use. See the [globe and Mercator example](https://l7.antv.vision/examples/camera-globe-cities/).
+Returns the projection L7 layers use. See the [globe and Mercator example](https://l7.antv.vision/examples/camera-globe-cities/index.md).
 
 ```typescript
 await map.ready;
@@ -374,6 +428,40 @@ Updates the supplied fields. Use it to change several camera values together. Cu
 ```typescript
 map.setCamera({ zoom: 13, pitch: 35 });
 ```
+
+### `resetView`
+
+`map.resetView(): void`
+
+Restores the camera saved when the map initialized without changing the projection. It backs the built-in `reset-view` button and requires a camera provider that supports updates. To move to an application-defined camera instead, use [`setCamera`](#setcamera).
+
+```typescript
+await map.addComponent({
+  id: 'home-button', type: 'control',
+  buttons: [{ id: 'home', label: 'Return to start', icon: 'Home', onClick: ({ map }) => map.resetView() }],
+});
+```
+
+### `getViewport`
+
+`map.getViewport(): Viewport`
+
+Returns the current viewport after `map.ready`. Use [`getProjection`](#getprojection) if you only need the projection name. The viewport size and projection methods use device pixels; [`project`](#project) and [`unproject`](#unproject) on Map use CSS pixels.
+
+Unlike `getViewport()`, [`subscribeView`](#subscribeview) notifies you when the view changes. Read the current viewport in that callback when implementing a custom overlay. For example, a Cartesian scale can use `metersPerUnit` to convert a 100 CSS-pixel segment to meters:
+
+```typescript
+await map.ready;
+const unsubscribe = map.subscribeView(({ width, height }) => {
+  const { projection, metersPerUnit } = map.getViewport();
+  if (projection !== 'cartesian' || metersPerUnit === undefined) return;
+  const a = map.unproject([width / 2, height / 2]);
+  const b = map.unproject([width / 2 + 100, height / 2]);
+  if (a && b) console.log(Math.hypot(b[0] - a[0], b[1] - a[1]) * metersPerUnit);
+});
+```
+
+Call `unsubscribe()` when removing the custom overlay.
 
 ### `getCenter`
 
@@ -457,12 +545,23 @@ map.setPitch(45);
 
 ### `fitBounds`
 
-`map.fitBounds(bounds: [[number, number], [number, number]], options?: { padding?: number }): void`
+`map.fitBounds(bounds: [[number, number], [number, number]], options?: { padding?: number | number[], duration?: number }): Promise<boolean> | undefined`
 
-Pass `[[west, south], [east, north]]` or `[x, y]` pairs in a `cartesian` view. `padding` applies to each side in CSS pixels and defaults to 0. The method recalculates center and zoom and resets bearing and pitch to 0.
+Pass `[[west, south], [east, north]]` or `[x, y]` pairs in a `cartesian` view. `padding` follows CSS shorthand, in CSS pixels, and defaults to `0`. The method recalculates center and zoom and resets bearing and pitch to 0. Pass `duration` in milliseconds to fly smoothly to the fitted view instead of jumping; the returned promise resolves when the flight completes (or `false` if interrupted), and is `undefined` for an instant fit.
 
 ```typescript
 map.fitBounds([[120.10, 30.20], [120.22, 30.30]], { padding: 24 });
+await map.fitBounds([[120.10, 30.20], [120.22, 30.30]], { padding: [24, 48], duration: 700 });
+```
+
+### `resetCameraClippingRange`
+
+`map.resetCameraClippingRange(bounds: [[minX, minY, minZ], [maxX, maxY, maxZ]]): void`
+
+Fits the near and far clipping planes of a built-in Cartesian view to the supplied scene box. X and Y use local coordinates and Z uses meters. Call after `map.ready` and pass a box that covers all geometry you want to keep visible. The view recomputes the clipping planes as the camera rotates or tilts. Use `fitBounds` to frame the scene.
+
+```javascript
+map.resetCameraClippingRange([[0, 0, 0], [60, 40, 3]]);
 ```
 
 ### `project`

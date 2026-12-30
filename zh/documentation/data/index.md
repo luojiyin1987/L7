@@ -15,19 +15,19 @@
 | [glTF / GLB](#gltf-glb) | 三维模型 | [`model`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#model) |
 | [PLY / LAS / LAZ](#ply-las-laz) | 点云 | [`point-cloud`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#point-cloud) |
 
-代码中的 `map` 来自[快速开始](https://l7.antv.vision/zh/documentation/quickstart/index.md)。`/example-data/` 文件可从[示例站](https://l7.antv.vision/zh/examples/)获取，`/tiles/` 模板换成实际服务。加载后可用 [`fitBounds`](https://l7.antv.vision/zh/documentation/map/index.md#fitbounds) 或 [`setCenter`](https://l7.antv.vision/zh/documentation/map/index.md#setcenter) 对准数据。
+代码中的 `map` 来自[快速开始](https://l7.antv.vision/zh/documentation/quickstart/index.md)。将 `/tiles/` 模板换成实际服务。加载后可用 [`fitBounds`](https://l7.antv.vision/zh/documentation/map/index.md#fitbounds) 或 [`setCenter`](https://l7.antv.vision/zh/documentation/map/index.md#setcenter) 对准数据。
 
 ### 按需启用文件解析器
 
-L7 将 `geotiff` 和 `@loaders.gl/*` 等专用解析器与图层渲染分开。主入口 `@antv/l7` 和独立 UMD（`l7.min.js`）都不内置这些依赖，避免只绘制 GeoJSON 或瓦片的应用也下载用不到的解析代码。
+主入口 `@antv/l7` 和独立 UMD（`l7.min.js`）都不内置 `geotiff`、`@loaders.gl/*` 等专用解析器，也不内置 glTF 渲染后端。
 
-下表中的图层**只在 `data` 传入对应文件 URL 时**需要注册解析器，传入已解码数据则不需要。使用模块入口时，先安装表中列出的依赖，再导入对应的解析器入口一次。通过 `<script>` 使用 UMD 时，先加载 `l7.min.js`，再加载所需的解析器文件，最后添加图层。UMD 文件均位于 `@antv/l7` npm 包的 `dist/` 目录，请使用同一版本的文件。
+`model` 图层始终需要加载其扩展，即使传入内存网格。其余图层只在 `data` 传入相应文件 URL 时需要解析器。使用模块入口时，先安装表中列出的依赖，再导入对应入口一次。通过 `<script>` 使用 UMD 时，先加载 `l7.min.js`，再加载所需的扩展文件，最后添加图层。UMD 文件均位于 `@antv/l7` npm 包的 `dist/` 目录，请使用同一版本的文件。
 
 | 图层 `type` | 需要解析器的 `data` | 模块依赖 | 模块入口导入 | UMD 解析器文件 |
 | --- | --- | --- | --- | --- |
 | [`cog`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#cog) | COG 影像 URL | `geotiff` | `import '@antv/l7/loaders/cog';` | `l7-loaders-cog.min.js` |
 | [`terrain`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#terrain) | DEM COG URL | `geotiff` | `import '@antv/l7/loaders/cog';` | `l7-loaders-cog.min.js` |
-| [`model`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#model) | glTF / GLB URL | `@loaders.gl/core`、`@loaders.gl/gltf` | `import '@antv/l7/loaders/model';` | `l7-loaders-model.min.js` |
+| [`model`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#model) | glTF / GLB URL 或内存网格 | `@loaders.gl/core`、`@loaders.gl/gltf` | `import '@antv/l7/loaders/model';` | `l7-loaders-model.min.js` |
 | [`point-cloud`](https://l7.antv.vision/zh/documentation/layers/configuration/index.md#point-cloud) | PLY / LAS / LAZ URL | `@loaders.gl/core`、`@loaders.gl/las`、`@loaders.gl/ply` | `import '@antv/l7/loaders/point-cloud';` | `l7-loaders-point-cloud.min.js` |
 
 ### GeoJSON
@@ -36,11 +36,13 @@ L7 将 `geotiff` 和 `@loaders.gl/*` 等专用解析器与图层渲染分开。�
 
 单几何和多几何的混用规则，以及空集合的处理方式，见 [GeoJSON 几何类型](https://l7.antv.vision/zh/documentation/data/geojson/index.md#%E6%9F%A5%E7%9C%8B%E5%9D%90%E6%A0%87%E5%92%8C%E5%87%A0%E4%BD%95)。
 
+> L7 不校验输入坐标的合法性，`NaN`、非数值等脏数据会原样进入渲染管线，到渲染阶段才报错。请在上游保证数据质量。
+
 ```javascript
 await map.addLayer({
   id: 'point-data',
   type: 'point',
-  data: '/example-data/cities.geojson',
+  data: 'https://mdn.alipayobjects.com/afts/file/pIokSIptS-EAAAAAgFAAAAgAetugAQFr',
 });
 ```
 
@@ -52,7 +54,7 @@ await map.addLayer({
 await map.addLayer({
   id: 'bitmap-data',
   type: 'bitmap',
-  image: '/example-data/alps-relief.png',
+  image: 'https://mdn.alipayobjects.com/afts/file/LVABTphrpZAAAAAAR5AAAAgAetugAQFr',
   bounds: [6.6796875, 45.583289756, 7.03125, 46.073230625],
 });
 ```
@@ -71,13 +73,13 @@ await map.addLayer({
 
 ### MVT
 
-`data` 为 XYZ PBF URL 模板。`sourceLayer` 选瓦片文件中的子图层。需要交互时，可使用图层的 `onClick`。
+`data.tiles` 为 XYZ PBF URL 模板。`sourceLayer` 选瓦片文件中的子图层。多个绘制层传入同一个 `data` 对象即可共享瓦片。需要交互时，可使用图层的 `onClick`。
 
 ```javascript
 await map.addLayer({
   id: 'mvt-data',
   type: 'mvt',
-  data: '/tiles/{z}/{x}/{y}.pbf', sourceLayer: 'roads',
+  data: { tiles: '/tiles/{z}/{x}/{y}.pbf' }, sourceLayer: 'roads',
 });
 ```
 
@@ -89,7 +91,7 @@ await map.addLayer({
 await map.addLayer({
   id: 'cog-data',
   type: 'cog',
-  data: '/example-data/alps-relief.tif',
+  data: 'https://mdn.alipayobjects.com/afts/file/6mT-SaNkjVcAAAAAT3AAAAgAetugAQFr',
 });
 ```
 
@@ -101,7 +103,7 @@ await map.addLayer({
 await map.addLayer({
   id: 'terrain-data',
   type: 'terrain',
-  data: '/example-data/alps-dem.tif',
+  data: 'https://mdn.alipayobjects.com/afts/file/JaG-Qavs7MkAAAAAS0AAAAgAetugAQFr',
 });
 ```
 
@@ -113,7 +115,8 @@ await map.addLayer({
 await map.addLayer({
   id: 'model-data',
   type: 'model',
-  data: '/example-data/airplane.glb', coordinates: [120.148, 30.249],
+  data: 'https://mdn.alipayobjects.com/afts/file/_0KlToIkzzIAAAAAgBAAAAgAetugAQFr',
+  coordinates: [120.148, 30.249],
 });
 ```
 
@@ -125,7 +128,8 @@ await map.addLayer({
 await map.addLayer({
   id: 'point-cloud-data',
   type: 'point-cloud',
-  data: '/example-data/alps-cloud.ply', coordinates: [6.855, 45.828],
+  data: 'https://mdn.alipayobjects.com/afts/file/jdYHRrJadRIAAAAARTAAAAgAetugAQFr',
+  coordinates: [6.855, 45.828],
 });
 ```
 

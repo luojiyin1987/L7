@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="/antv.svg">
+  <link rel="alternate" type="text/markdown" href="https://l7.antv.vision/zh/documentation/advanced/webmcp/index.md">
   <title>WebMCP · L7 3.0 文档</title>
   <meta name="description" content="WebMCP 让支持它的 AI 操作用户当前打开的地图。比如用户说「把道路按平均车速分三档着色」，AI 会查找图层、读取字段说明，再调用样式工具。变化直接显示在原来的地图上。">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -28,9 +29,9 @@
   <meta name="twitter:image:alt" content="使用 AntV L7 渲染的夜光地球与航线">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://l7.antv.vision/zh/"},{"@type":"ListItem","position":2,"name":"文档","item":"https://l7.antv.vision/zh/documentation/"},{"@type":"ListItem","position":3,"name":"WebMCP","item":"https://l7.antv.vision/zh/documentation/advanced/webmcp/"}]}</script>
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
-  <script type="module" crossorigin src="/assets/header-svkL5e4m.js"></script>
-  <script type="module" crossorigin src="/assets/docs-CA3eRK0B.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/docs-dJFkBwvV.css">
+  <script type="module" crossorigin src="/assets/header-DrEFB2UF.js"></script>
+  <script type="module" crossorigin src="/assets/docs-CFH-YEn4.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/docs-D3zh1zba.css">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-VNKSY21YXT"></script>
   <script>window.dataLayer = window.dataLayer || [];
 function gtag() { window.dataLayer.push(arguments); }
@@ -45,7 +46,7 @@ gtag('config', 'G-VNKSY21YXT');</script>
     <img src="/antv.svg" width="38" height="34" alt="" />
     <span>L7</span>
   </a>
-        <nav class="desktop-nav" aria-label="主导航"><a href="/zh/documentation/" aria-current="page">文档</a><a href="/zh/documentation/skill/">Skill</a><a href="/zh/examples/">示例</a><a href="/zh/blog/">博客</a></nav>
+        <nav class="desktop-nav" aria-label="主导航"><a href="/zh/documentation/" aria-current="page">文档</a><a href="/zh/documentation/advanced/api/">API</a><a href="/zh/documentation/skill/">Skill</a><a href="/zh/examples/">示例</a><a href="/zh/blog/">博客</a></nav>
         <div class="header-actions">
           <a class="header-icon" href="/documentation/advanced/webmcp/" lang="en" hreflang="en" aria-label="Switch to English" title="Switch to English">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -61,7 +62,7 @@ gtag('config', 'G-VNKSY21YXT');</script>
           </a>
           <details class="mobile-nav">
             <summary aria-label="导航菜单"><span aria-hidden="true"></span></summary>
-            <nav aria-label="主导航"><a href="/zh/documentation/" aria-current="page">文档</a><a href="/zh/documentation/skill/">Skill</a><a href="/zh/examples/">示例</a><a href="/zh/blog/">博客</a></nav>
+            <nav aria-label="主导航"><a href="/zh/documentation/" aria-current="page">文档</a><a href="/zh/documentation/advanced/api/">API</a><a href="/zh/documentation/skill/">Skill</a><a href="/zh/examples/">示例</a><a href="/zh/blog/">博客</a></nav>
           </details>
           <a class="header-version" href="https://l7-2.x.antv.vision/" target="_blank" rel="noopener">L7 2.x</a>
         </div>
@@ -69,12 +70,12 @@ gtag('config', 'G-VNKSY21YXT');</script>
     </header>
   <details class="docs-mobile-nav">
     <summary><span aria-hidden="true">☰</span> 浏览文档 <span aria-hidden="true">⌄</span></summary>
-    <nav aria-label="文档章节"><div class="docs-nav-group"><p>开始使用</p><a href="/zh/documentation/">认识 L7</a><a href="/zh/documentation/quickstart/">快速开始</a><a href="/zh/documentation/skill/">Agent Skill</a><a href="/zh/documentation/frameworks/">在 React 和 Vue 中使用</a></div><div class="docs-nav-group"><p>Map</p><a href="/zh/documentation/map/">地图 Map</a></div><div class="docs-nav-group"><p>底图</p><a href="/zh/documentation/basemaps/">底图总览</a><a href="/zh/documentation/basemaps/configuration/">底图配置</a></div><div class="docs-nav-group"><p>数据</p><a href="/zh/documentation/data/">数据格式</a><a href="/zh/documentation/data/geojson/">GeoJSON 与表格数据</a><a href="/zh/documentation/data/china-administrative-geojson/">中国行政区划 GeoJSON</a><a href="/zh/documentation/data/china-city-coordinates/">中国城市经纬度（示例数据）</a></div><div class="docs-nav-group"><p>空间分析</p><a href="/zh/documentation/analysis/">空间分析</a><a href="/zh/documentation/analysis/operators/">空间分析算子 API</a></div><div class="docs-nav-group"><p>图层</p><a href="/zh/documentation/layers/">图层总览</a><a href="/zh/documentation/layers/configuration/">图层配置</a><a href="/zh/documentation/layers/style/">数据驱动样式</a></div><div class="docs-nav-group"><p>组件</p><a href="/zh/documentation/components/">组件总览</a><a href="/zh/documentation/components/configuration/">组件配置</a></div><div class="docs-nav-group"><p>进阶使用</p><a href="/zh/documentation/advanced/picking/">拾取与图层交互</a><a href="/zh/documentation/advanced/layer-spec/">可序列化图层</a><a href="/zh/documentation/advanced/webmcp/" aria-current="page">WebMCP</a></div><div class="docs-nav-group"><p>迁移与排障</p><a href="/zh/documentation/migration/">从 L7 2.x 迁移</a><a href="/zh/documentation/faq/">常见问题</a></div></nav>
+    <nav aria-label="文档章节"><div class="docs-nav-group"><p>开始使用</p><a href="/zh/documentation/">认识 L7</a><a href="/zh/documentation/quickstart/">快速开始</a><a href="/zh/documentation/skill/">Agent Skill</a><a href="/zh/documentation/frameworks/">在 React 和 Vue 中使用</a></div><div class="docs-nav-group"><p>Map</p><a href="/zh/documentation/map/">地图 Map</a></div><div class="docs-nav-group"><p>底图</p><a href="/zh/documentation/basemaps/">底图总览</a><a href="/zh/documentation/basemaps/configuration/">底图配置</a></div><div class="docs-nav-group"><p>数据</p><a href="/zh/documentation/data/">数据格式</a><a href="/zh/documentation/data/geojson/">GeoJSON 与表格数据</a><a href="/zh/documentation/data/china-administrative-geojson/">中国行政区划 GeoJSON</a><a href="/zh/documentation/data/china-city-coordinates/">中国城市经纬度（示例数据）</a></div><div class="docs-nav-group"><p>空间分析</p><a href="/zh/documentation/analysis/">空间分析</a><a href="/zh/documentation/analysis/operators/">空间分析算子 API</a></div><div class="docs-nav-group"><p>图层</p><a href="/zh/documentation/layers/">图层总览</a><a href="/zh/documentation/layers/configuration/">图层配置</a><a href="/zh/documentation/layers/style/">数据驱动样式</a></div><div class="docs-nav-group"><p>组件</p><a href="/zh/documentation/components/">组件总览</a><a href="/zh/documentation/components/configuration/">组件配置</a><a href="/zh/documentation/component/draw/">地图绘制</a></div><div class="docs-nav-group"><p>进阶使用</p><a href="/zh/documentation/advanced/api/">API 手册</a><a href="/zh/documentation/advanced/raster/">栅格与影像</a><a href="/zh/documentation/advanced/picking/">拾取与图层交互</a><a href="/zh/documentation/advanced/layer-spec/">可序列化图层</a><a href="/zh/documentation/advanced/webmcp/" aria-current="page">WebMCP</a></div><div class="docs-nav-group"><p>迁移与排障</p><a href="/zh/documentation/migration/">从 L7 2.x 迁移</a><a href="/zh/documentation/faq/">常见问题</a></div></nav>
   </details>
   <div class="docs-layout">
     <aside class="docs-sidebar">
       <a class="docs-sidebar-label" href="/zh/documentation/"><span class="docs-book-icon" aria-hidden="true">▤</span> 文档</a>
-      <nav aria-label="文档章节"><div class="docs-nav-group"><p>开始使用</p><a href="/zh/documentation/">认识 L7</a><a href="/zh/documentation/quickstart/">快速开始</a><a href="/zh/documentation/skill/">Agent Skill</a><a href="/zh/documentation/frameworks/">在 React 和 Vue 中使用</a></div><div class="docs-nav-group"><p>Map</p><a href="/zh/documentation/map/">地图 Map</a></div><div class="docs-nav-group"><p>底图</p><a href="/zh/documentation/basemaps/">底图总览</a><a href="/zh/documentation/basemaps/configuration/">底图配置</a></div><div class="docs-nav-group"><p>数据</p><a href="/zh/documentation/data/">数据格式</a><a href="/zh/documentation/data/geojson/">GeoJSON 与表格数据</a><a href="/zh/documentation/data/china-administrative-geojson/">中国行政区划 GeoJSON</a><a href="/zh/documentation/data/china-city-coordinates/">中国城市经纬度（示例数据）</a></div><div class="docs-nav-group"><p>空间分析</p><a href="/zh/documentation/analysis/">空间分析</a><a href="/zh/documentation/analysis/operators/">空间分析算子 API</a></div><div class="docs-nav-group"><p>图层</p><a href="/zh/documentation/layers/">图层总览</a><a href="/zh/documentation/layers/configuration/">图层配置</a><a href="/zh/documentation/layers/style/">数据驱动样式</a></div><div class="docs-nav-group"><p>组件</p><a href="/zh/documentation/components/">组件总览</a><a href="/zh/documentation/components/configuration/">组件配置</a></div><div class="docs-nav-group"><p>进阶使用</p><a href="/zh/documentation/advanced/picking/">拾取与图层交互</a><a href="/zh/documentation/advanced/layer-spec/">可序列化图层</a><a href="/zh/documentation/advanced/webmcp/" aria-current="page">WebMCP</a></div><div class="docs-nav-group"><p>迁移与排障</p><a href="/zh/documentation/migration/">从 L7 2.x 迁移</a><a href="/zh/documentation/faq/">常见问题</a></div></nav>
+      <nav aria-label="文档章节"><div class="docs-nav-group"><p>开始使用</p><a href="/zh/documentation/">认识 L7</a><a href="/zh/documentation/quickstart/">快速开始</a><a href="/zh/documentation/skill/">Agent Skill</a><a href="/zh/documentation/frameworks/">在 React 和 Vue 中使用</a></div><div class="docs-nav-group"><p>Map</p><a href="/zh/documentation/map/">地图 Map</a></div><div class="docs-nav-group"><p>底图</p><a href="/zh/documentation/basemaps/">底图总览</a><a href="/zh/documentation/basemaps/configuration/">底图配置</a></div><div class="docs-nav-group"><p>数据</p><a href="/zh/documentation/data/">数据格式</a><a href="/zh/documentation/data/geojson/">GeoJSON 与表格数据</a><a href="/zh/documentation/data/china-administrative-geojson/">中国行政区划 GeoJSON</a><a href="/zh/documentation/data/china-city-coordinates/">中国城市经纬度（示例数据）</a></div><div class="docs-nav-group"><p>空间分析</p><a href="/zh/documentation/analysis/">空间分析</a><a href="/zh/documentation/analysis/operators/">空间分析算子 API</a></div><div class="docs-nav-group"><p>图层</p><a href="/zh/documentation/layers/">图层总览</a><a href="/zh/documentation/layers/configuration/">图层配置</a><a href="/zh/documentation/layers/style/">数据驱动样式</a></div><div class="docs-nav-group"><p>组件</p><a href="/zh/documentation/components/">组件总览</a><a href="/zh/documentation/components/configuration/">组件配置</a><a href="/zh/documentation/component/draw/">地图绘制</a></div><div class="docs-nav-group"><p>进阶使用</p><a href="/zh/documentation/advanced/api/">API 手册</a><a href="/zh/documentation/advanced/raster/">栅格与影像</a><a href="/zh/documentation/advanced/picking/">拾取与图层交互</a><a href="/zh/documentation/advanced/layer-spec/">可序列化图层</a><a href="/zh/documentation/advanced/webmcp/" aria-current="page">WebMCP</a></div><div class="docs-nav-group"><p>迁移与排障</p><a href="/zh/documentation/migration/">从 L7 2.x 迁移</a><a href="/zh/documentation/faq/">常见问题</a></div></nav>
       <div class="docs-sidebar-footer" lang="en"><span class="docs-status-dot"></span> Bring Geospatial Data to Life</div>
     </aside>
     <main class="docs-main" id="docs-content">
@@ -174,7 +175,7 @@ gtag('config', 'G-VNKSY21YXT');</script>
 <tr>
 <td>空间分析</td>
 <td><code>run_spatial_analysis</code></td>
-<td>应用通过 <code>runAnalysis</code> 处理缓冲区或范围内计数，可接入 <a href="/zh/documentation/analysis/">L7 空间分析</a>。</td>
+<td>至少一个图层显式提供 GeoJSON <code>analysisData</code>。工具直接调用 <a href="/zh/documentation/analysis/">L7 空间分析</a>，不读取地图中的图层数据。</td>
 </tr>
 <tr>
 <td>组件</td>
@@ -182,7 +183,8 @@ gtag('config', 'G-VNKSY21YXT');</script>
 <td><code>popupId</code> 指向已创建的 <a href="/zh/documentation/components/configuration/#popup">Popup</a>，只传纯文本。</td>
 </tr>
 </tbody></table>
-</div></article>
+</div><p><code>analysisData</code> 取代原来的 <code>runAnalysis</code> 回调。<code>buffer</code> 使用米为单位，返回 <code>{ data, summary }</code>，其中 <code>data</code> 包含缓冲区几何及输入要素属性。只提供允许助手读取的数据。<code>count_within</code> 要求点图层和面图层均提供 <code>analysisData</code>，只返回 <code>{ summary: { count } }</code>；落在多个面内的同一个点只计一次。</p>
+</article>
       <nav class="docs-pagination" aria-label="文档章节"><a href="/zh/documentation/advanced/layer-spec/"><span>上一页</span><strong>可序列化图层</strong></a><a href="/zh/documentation/migration/" class="docs-next"><span>下一页</span><strong>从 L7 2.x 迁移</strong></a></nav>
       <footer class="docs-footer"><span>AntV · L7 文档</span><a href="https://github.com/antvis/L7">L7 on GitHub</a></footer>
       <textarea id="docs-markdown" hidden># WebMCP
@@ -265,8 +267,10 @@ const dispose = await registerWebMCP(map, {
 | 图层 | `set_layer_filter` | 图层提供 `setFilter`。`filter: null` 只清除 WebMCP 设置的显示筛选。 |
 | 数据 | `describe_data`、`query_data` | 前者返回应用提供的字段说明；后者需要图层提供 `query`，只返回少量授权记录，不改变画面。 |
 | 底图 | `set_basemap_preset` | 应用提供 `basemap.presets` 和 `basemap.setPreset`。 |
-| 空间分析 | `run_spatial_analysis` | 应用通过 `runAnalysis` 处理缓冲区或范围内计数，可接入 [L7 空间分析](/documentation/analysis/)。 |
-| 组件 | `show_popup` | `popupId` 指向已创建的 [Popup](/documentation/components/configuration/#popup)，只传纯文本。 |</textarea>
+| 空间分析 | `run_spatial_analysis` | 至少一个图层显式提供 GeoJSON `analysisData`。工具直接调用 [L7 空间分析](/documentation/analysis/)，不读取地图中的图层数据。 |
+| 组件 | `show_popup` | `popupId` 指向已创建的 [Popup](/documentation/components/configuration/#popup)，只传纯文本。 |
+
+`analysisData` 取代原来的 `runAnalysis` 回调。`buffer` 使用米为单位，返回 `{ data, summary }`，其中 `data` 包含缓冲区几何及输入要素属性。只提供允许助手读取的数据。`count_within` 要求点图层和面图层均提供 `analysisData`，只返回 `{ summary: { count } }`；落在多个面内的同一个点只计一次。</textarea>
     </main>
     <aside class="docs-toc">
       <nav aria-label="本页内容">

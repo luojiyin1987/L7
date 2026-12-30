@@ -63,4 +63,14 @@ await map.addLayer({
 });
 ```
 
-用文件 URL 添加 `cog`、`terrain`、`model` 或 `point-cloud` 图层时，请[按需启用对应的解析器](https://l7.antv.vision/zh/documentation/data/index.md#%E6%8C%89%E9%9C%80%E5%90%AF%E7%94%A8%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E5%99%A8)。如果用 `<script>` 加载 `l7.min.js`，需要另加载相应的 UMD 解析器文件；传入已解码数据时不需要。
+添加 `model` 图层前请[加载模型扩展](https://l7.antv.vision/zh/documentation/data/index.md#%E6%8C%89%E9%9C%80%E5%90%AF%E7%94%A8%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E5%99%A8)，内存网格也一样。`cog`、`terrain` 和 `point-cloud` 只在传入文件 URL 时需要解析器。如果用 `<script>` 加载 `l7.min.js`，请另加载相应的 UMD 文件。
+
+## 不用构建工具
+
+没有 npm 构建环境（如数据演示、教学场景）时，用 `<script>` 直接引入 UMD 产物，再把上文代码里的 `import { Map } from '@antv/l7'` 换成 `const { Map } = L7`：
+
+```html
+<script src="https://unpkg.com/@antv/l7@latest/dist/l7.min.js"></script>
+```
+
+也可以使用 jsDelivr：`https://cdn.jsdelivr.net/npm/@antv/l7@latest/dist/l7.min.js`。两个地址都跟随 npm 的 `latest` 标签。`model` 等文件解析器需另引对应的 `l7-loaders-*.min.js`。
